@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { mergeSkillCounts } from './lib/skills.mjs';
 
 const DB_NAMES = ['opencode.db', 'opencode-stable.db'];
 
@@ -182,16 +183,49 @@ function readV2(db, range) {
     range,
   ) || [];
 
-  const skillRows = safeAll(
-    `select json_extract(data,'$.state.input.id') as skill, count(*) as calls
+  // Skills are recorded in up to three places; see scripts/lib/skills.mjs.
+  const skillPartRows = safeAll(
+    `select call_id as callId, json_extract(data,'$.state.input.id') as skill
      from session_part
      where type = 'tool'
        and json_extract(data,'$.name') = 'skill'
        and json_extract(data,'$.state.input.id') is not null
-       and time_created >= ? and time_created < ?
-     group by 1 order by calls desc, skill asc`,
+       and time_created >= ? and time_created < ?`,
     range,
   ) || [];
+
+  // History from before session_part existed keeps tool parts inline on
+  // assistant messages as content[].type = 'tool', name = 'skill'.
+  const embeddedSkillRows = safeAll(
+    `select json_extract(c.value,'$.id') as callId,
+            json_extract(c.value,'$.state.input.id') as skill,
+            m.id as messageId,
+            c.key as "index"
+     from session_message m, json_each(json_extract(m.data,'$.content')) c
+     where m.type = 'assistant'
+       and json_extract(c.value,'$.type') = 'tool'
+       and json_extract(c.value,'$.name') = 'skill'
+       and json_extract(c.value,'$.state.input.id') is not null
+       and m.time_created >= ? and m.time_created < ?`,
+    range,
+  ) || [];
+
+  // `@skill` mentions arrive attached to the user message instead of as a tool call.
+  const attachedSkillRows = safeAll(
+    `select m.id as messageId,
+            coalesce(json_extract(s.value,'$.id'), json_extract(s.value,'$.name')) as skill
+     from session_message m, json_each(json_extract(m.data,'$.skills')) s
+     where m.type = 'user'
+       and coalesce(json_extract(s.value,'$.id'), json_extract(s.value,'$.name')) is not null
+       and m.time_created >= ? and m.time_created < ?`,
+    range,
+  ) || [];
+
+  const skillRows = mergeSkillCounts({
+    toolParts: skillPartRows,
+    embedded: embeddedSkillRows,
+    attached: attachedSkillRows,
+  });
 
   const switchRows = safeAll(
     `select count(*) as n from session_message
