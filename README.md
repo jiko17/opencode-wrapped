@@ -2,43 +2,52 @@
 
 # OpenCode Wrapped
 
-**Your year in OpenCode, as a story. Every model you ran, included.**
+**OpenCode can have a Wrapped, too.**
 
-A local, tap-through recap of your OpenCode history. It plays like an Instagram or Facebook story: slides advance on their own, with a soundtrack and a share card at the end.
+Claude Code has one. Spotify hands you one every December. OpenCode quietly records every session in a local database and never says a word about it. OpenCode Wrapped reads that history and turns your year into a story you tap through.
 
-[![MIT License](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%E2%89%A522.5-3c873a.svg)](https://nodejs.org)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![Node](https://img.shields.io/badge/Node-22.5%2B-3c873a.svg?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![GitHub Stars](https://img.shields.io/github/stars/jiko17/opencode-wrapped?style=for-the-badge)](https://github.com/jiko17/opencode-wrapped/stargazers)
+
+[Quick start](#quick-start) · [Share cards](#share-it-with-a-theme) · [How it works](#how-it-works) · [Credits](#credits)
 
 <img src="docs/cover.jpg" alt="Cover slide" width="165"> <img src="docs/journey.jpg" alt="Day one calendar slide" width="165"> <img src="docs/top-model.jpg" alt="Top model slide" width="165"> <img src="docs/lineup.jpg" alt="Lineup slide" width="165">
 
-<img src="docs/sticker.jpg" alt="Sticker price slide" width="165"> <img src="docs/crew.jpg" alt="Your crew slide" width="165"> <img src="docs/skills.jpg" alt="Skills slide" width="165"> <img src="docs/receipts.jpg" alt="The receipts slide" width="165">
-
-<img src="docs/when-you-code.jpg" alt="When you code slide" width="165"> <img src="docs/share-card.jpg" alt="Share card slide" width="165">
-
 </div>
+
+One command turns your local OpenCode history into a story that plays itself: your top model, every model that did the work, the night you started, the agents behind it, the tools you leaned on, and a 1080×1920 share card ready to post. Everything runs on your computer. No login, no API key, no upload.
+
+## Why OpenCode Wrapped?
+
+OpenCode users switch models. A paid workhorse for the hard refactors, a free model for quick questions, something local for a late-night experiment. A single usage table flattens all of that into rows.
+
+OpenCode Wrapped keeps the shape of the year. It ranks your lineup, shows where the tokens went, counts the hours, draws the month you started, and hands you a quiz for your peak hour. Slides advance on their own with a synthesized soundtrack. Tap to skip, press and hold to pause, and save a share card when the story ends.
 
 ## What you get
 
-One self-contained HTML page, plus a JSON copy of the data. Open it and the story plays.
+A single self-contained HTML page plus a JSON copy of the data. Open it and the story plays.
 
 - **Cover.** The year and a welcome.
-- **Day one.** The date you started, the weekday and time of day, with the first model in bold, and a seven-column calendar of that month. Active days are filled; day one has a ring.
+- **Day one.** The date you started, the weekday and time of day, the first model in bold, and a seven-column calendar of that month. Active days are filled; day one has a ring.
 - **Time well spent.** Active hours, messages, active days, streak and sessions.
 - **Top model.** Your number one model, its share of everything you ran, and its messages, tokens and API value.
-- **Lineup.** Your top five models with share bars. The rest of your models sit below as a list.
-- **Where the tokens went.** Cache reads against new input and output.
+- **Lineup.** Your top five models with share bars. The rest of your models sit below in a two-column list.
+- **Where the tokens went.** Cache reads against new input and output, on one stacked bar.
 - **Sticker price.** The list-price total, tokens in total, tokens and list price per active day, and how much of it one model accounted for.
 - **Quiz.** Guess your peak hour. The slide waits for your answer.
 - **When you code.** Share of messages by time of day and by day of the week, with labeled axes.
-- **Your crew.** One vertical stacked bar split by agent, with each agent's share and role listed evenly beside it.
+- **Your crew.** One vertical stacked bar split by agent, with each agent's share and role listed beside it.
 - **Skills.** The top five skills you loaded this year, ranked by load count and shown by their slash name (like `/agent-reach`). Skipped if there are none.
 - **The toolbox.** Your most-used tools, sized by how often you called them.
-- **The receipts.** Six numbers that do not appear earlier in the story: model switches, helper agents, longest run, biggest day tokens, the share of tokens that ran free, and messages per session. Each sits on a colored tile.
-- **Share card.** A 1080×1920 PNG in four themes (Orng, Ink, Tokyo, Paper), with a Save PNG button.
+- **The receipts.** Six numbers that do not appear earlier in the story: model switches, helper agents, longest run, biggest day tokens, the share of tokens that ran free, and messages per session.
+- **Share card.** A 1080×1920 PNG in four themes, with a Save PNG button.
 
-### Colors
+<div align="center">
 
-Each slide uses a palette from an OpenCode theme: the default dark and light themes, Catppuccin, orng, Tokyo Night, Everforest, or Rosé Pine. The share card offers four of them.
+<img src="docs/sticker.jpg" alt="Sticker price slide" width="165"> <img src="docs/crew.jpg" alt="Your crew slide" width="165"> <img src="docs/skills.jpg" alt="Skills slide" width="165"> <img src="docs/receipts.jpg" alt="The receipts slide" width="165"> <img src="docs/when-you-code.jpg" alt="When you code slide" width="165">
+
+</div>
 
 ### Controls
 
@@ -53,6 +62,12 @@ Slides advance automatically and each one shows a progress bar. Tap the right si
 | Arrow keys | Move between slides |
 
 The soundtrack is synthesized in the browser with WebAudio, so there are no audio files. It builds as the story goes. Start the page with `?mute=1` to begin muted.
+
+## Share it with a theme
+
+<img src="docs/share-themes.jpg" alt="Four OpenCode Wrapped share card themes: Orng, Ink, Tokyo and Paper">
+
+Pick a theme at the end of the story and save the PNG. The four share card themes are **Orng**, **Ink**, **Tokyo** and **Paper**. Each slide in the story already runs on a matching palette from OpenCode's shipped themes: the default dark and light themes, Catppuccin, orng, Tokyo Night, Everforest and Rosé Pine.
 
 ## Quick start
 
@@ -108,7 +123,7 @@ The output goes to `~/opencode-wrapped/`:
 
 - sessions, helper-agent sessions, and the earliest session on record (for day one and the first model)
 - assistant replies per model, per agent and per tool call
-- model-switch events and per-model session counts
+- model-switch events, skill loads and per-model session counts
 
 The script finds the database at `~/.local/share/opencode/opencode.db`, at `$XDG_DATA_HOME/opencode/opencode.db`, at `~/Library/Application Support/opencode/` on macOS, or wherever `OPENCODE_DATA_DIR` or `--db` points. If your database uses the older layout, the script tries a legacy query set. Anything it cannot read drops its slides. The run does not fail.
 
@@ -181,9 +196,8 @@ The suite covers formatting, model labels and free detection, streaks, quiz opti
 
 ## Credits
 
-Token totals, the daily graph and list-price estimates come from [TokScale](https://github.com/junhoyeo/tokscale) when it is installed. TokScale is optional and has its own license.
-
-Everything else in this repo is original: the template, the copy, the visual system, the soundtrack and the data layer. It is MIT licensed.
+- [TokScale](https://github.com/junhoyeo/tokscale) supplies token totals, the daily graph and list-price estimates when installed. It is optional and has its own license.
+- [nateherkai/claude-wrapped](https://github.com/nateherkai/claude-wrapped) is the inspiration for this project. Its take on a Claude Code wrapped showed that a year in review can be a story you tap through with music and a share card. OpenCode Wrapped is an independent build for OpenCode. The template, copy, visual system, soundtrack and data layer are original and MIT licensed.
 
 ## License
 
