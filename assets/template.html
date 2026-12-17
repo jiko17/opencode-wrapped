@@ -1105,53 +1105,60 @@ function drawCard(themeIdx) {
   c.fillStyle = th.bg;
   c.fillRect(0, 0, W, H);
 
-  const cell = 26, gap = 10;
+  const cell = 24, gap = 10, markSize = 4 * cell + 3 * gap;
   const pattern = [[0, 3], [1, 2], [2, 1], [3, 0], [1, 1]];
   for (let r = 0; r < 4; r++) for (let col = 0; col < 4; col++) {
     const on = pattern.some(([pr, pc]) => pr === r && pc === col);
     c.globalAlpha = on ? 1 : 0.16;
     c.fillStyle = on ? th.accent : th.fg;
-    rr(c, W - M - (4 - col) * (cell + gap) + gap, M - 10 + r * (cell + gap), cell, cell, 6);
+    rr(c, W - M - markSize + col * (cell + gap), 70 + r * (cell + gap), cell, cell, 6);
     c.fill();
   }
   c.globalAlpha = 1;
 
   c.fillStyle = th.dim;
   c.font = F_MONO(24);
-  c.fillText(`${NAME.toUpperCase()} / OPENCODE WRAPPED ${YEAR}`, M, M + 22);
-
-  const title = `${NAME}'s year with OpenCode`;
-  const t = wrapText(c, title, W - 2 * M, 2, 116, F_DISPLAY, 64);
-  c.fillStyle = th.fg;
-  c.font = F_DISPLAY(t.size);
-  t.lines.forEach((line, i) => c.fillText(line, M, 222 + i * t.size * 0.98));
-  let y = 222 + t.lines.length * t.size * 0.98 + 26;
+  c.fillText(`${NAME.toUpperCase()} / OPENCODE WRAPPED ${YEAR}`, M, 116);
 
   const px = M, pw = W - 2 * M;
-  const panelH = 350;
+  const title = `${NAME}'s year with OpenCode`;
+  const t = wrapText(c, title, pw, 2, 116, F_DISPLAY, 64);
+  c.fillStyle = th.fg;
+  c.font = F_DISPLAY(t.size);
+  const titleFirst = 284;
+  t.lines.forEach((line, i) => c.fillText(line, M, titleFirst + i * t.size * 0.96));
+  const titleEnd = titleFirst + (t.lines.length - 1) * t.size * 0.96 + t.size * 0.16;
+
+  const panelTop = titleEnd + 56;
+  const panelH = 320;
   c.fillStyle = th.panel;
-  rr(c, px, y, pw, panelH, 44); c.fill();
+  rr(c, px, panelTop, pw, panelH, 44); c.fill();
   c.fillStyle = th.accent;
   c.font = F_MONO(24);
-  c.fillText('TOP MODEL', px + 44, y + 62);
+  c.fillText('TOP MODEL', px + 44, panelTop + 58);
   const mt = wrapText(c, top.display + (top.free ? ' (free)' : ''), pw - 88, 2, 92, F_DISPLAY, 56);
   c.fillStyle = th.fg;
   c.font = F_DISPLAY(mt.size);
-  const modelStart = y + 62 + 34 + mt.size * 0.9;
-  mt.lines.forEach((line, i) => c.fillText(line, px + 44, modelStart + i * mt.size * 0.95));
+  const regionTop = panelTop + 80;
+  const regionH = panelH - 142;
+  const blockH = mt.lines.length * mt.size * 0.94;
+  const startTop = regionTop + Math.max(0, (regionH - blockH) / 2);
+  const modelFirst = startTop + mt.size * 0.78;
+  mt.lines.forEach((line, i) => c.fillText(line, px + 44, modelFirst + i * mt.size * 0.94));
   c.fillStyle = th.dim;
   c.font = F_SANS(29, 600);
-  c.fillText(`${pct(top.share)} of everything you ran`, px + 44, y + panelH - 44);
-  y += panelH + 62;
+  c.fillText(`${pct(top.share)} of everything you ran`, px + 44, panelTop + panelH - 42);
+  let y = panelTop + panelH;
 
   const shown = DATA.models.slice(0, 5);
+  const labelY = y + 54;
   c.fillStyle = th.dim;
   c.font = F_MONO(24);
-  c.fillText('THE LINEUP', M, y);
-  y += 30;
+  c.fillText('THE LINEUP', M, labelY);
+  const rowsTop = labelY + 40;
   const rowH = 62;
   shown.forEach((m, i) => {
-    const midY = y + i * rowH + 40;
+    const midY = rowsTop + i * rowH + 40;
     c.fillStyle = th.dim;
     c.font = F_MONO(24);
     c.fillText(String(m.rank).padStart(2, '0'), M, midY);
@@ -1168,23 +1175,24 @@ function drawCard(themeIdx) {
     c.fillStyle = th.panel;
     rr(c, bx, midY - 12, bw, bh, 7); c.fill();
     c.fillStyle = i === 0 ? th.accent : th.fg;
-    rr(c, bx, midY - 12, Math.max(10, bw * Math.min(1, m.share)), bh, 7); c.fill();
+    rr(c, bx, midY - 12, Math.max(10, bw * Math.min(1, m.share)), bh, 16); c.fill();
     c.fillStyle = th.fg;
     c.font = F_MONO(25);
     c.textAlign = 'right';
     c.fillText(pct(m.share), W - M, midY);
     c.textAlign = 'left';
   });
-  y += shown.length * rowH + 8;
+  const rowsEnd = rowsTop + shown.length * rowH;
+  y = rowsEnd;
   if (DATA.models.length > shown.length) {
     c.fillStyle = th.dim;
     c.font = F_MONO(23);
-    c.fillText(`+ ${DATA.models.length - shown.length} more models in the full lineup`, M, y + 20);
-    y += 34;
+    c.fillText(`+ ${DATA.models.length - shown.length} more models in the full lineup`, M, rowsEnd + 30);
+    y = rowsEnd + 42;
   }
-  y += 24;
 
-  const gapT = 26, tileW = (pw - gapT) / 2, tileH = 170;
+  const gapT = 24, tileW = (pw - gapT) / 2, tileH = 176;
+  const tilesTop = y + 36;
   const tiles = [
     [compact(S.totalTokens), 'TOKENS'],
     [comma(S.messages), 'MESSAGES'],
@@ -1193,38 +1201,38 @@ function drawCard(themeIdx) {
   ];
   tiles.forEach(([val, lab], i) => {
     const col = i % 2, row = Math.floor(i / 2);
-    const tx = M + col * (tileW + gapT), ty = y + row * (tileH + gapT);
+    const tx = M + col * (tileW + gapT), ty = tilesTop + row * (tileH + gapT);
     c.fillStyle = th.panel;
     rr(c, tx, ty, tileW, tileH, 34); c.fill();
     c.fillStyle = th.fg;
-    c.font = F_DISPLAY(70);
-    c.fillText(val, tx + 34, ty + 96);
+    c.font = F_DISPLAY(68);
+    c.fillText(val, tx + 34, ty + 98);
     c.fillStyle = th.dim;
     c.font = F_MONO(22);
-    c.fillText(lab, tx + 34, ty + 132);
+    c.fillText(lab, tx + 34, ty + 140);
   });
-  y += 2 * tileH + gapT + 58;
 
+  const statsY = 1704;
   c.font = F_MONO(23);
   c.fillStyle = th.dim;
   const left = [];
   if (S.startedDay) left.push(`SINCE ${dateShort(S.startedDay).toUpperCase()}`);
   if (S.freeModels > 0) left.push(`${pct(S.freeShare)} TOKENS FREE`);
-  c.fillText(left.join('  ·  '), M, y);
+  c.fillText(left.join('  ·  '), M, statsY);
   if (S.totalCost > 0) {
     c.textAlign = 'right';
     c.fillStyle = th.fg;
-    c.fillText(`${usd(S.totalCost)} ${TOKSCALE ? 'API VALUE' : 'LOGGED'}`, W - M, y);
+    c.fillText(`${usd(S.totalCost)} ${TOKSCALE ? 'API VALUE' : 'LOGGED'}`, W - M, statsY);
     c.textAlign = 'left';
   }
 
   c.fillStyle = th.panel;
-  c.fillRect(M, H - 112, pw, 3);
+  c.fillRect(M, H - 118, pw, 3);
   c.fillStyle = th.dim;
-  c.font = F_MONO(23);
-  c.fillText(`opencode-wrapped · ${top.display}`, M, H - 62);
+  c.font = F_MONO(24);
+  c.fillText('opencode-wrapped', M, H - 64);
   c.textAlign = 'right';
-  c.fillText(`${YEAR} in the terminal`, W - M, H - 62);
+  c.fillText(String(YEAR), W - M, H - 64);
   c.textAlign = 'left';
 
   return cv.toDataURL('image/png');
