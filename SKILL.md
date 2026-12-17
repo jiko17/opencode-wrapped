@@ -1,7 +1,7 @@
 ---
 name: opencode-wrapped
 description: Use when someone says "opencode wrapped", "/opencode-wrapped", "my OpenCode Wrapped", "my year in OpenCode", "wrap my OpenCode year", or asks for a Spotify Wrapped-style recap of their OpenCode usage across every model they used. Reads the local OpenCode database and the optional TokScale CLI, then builds a tap-through story page with a soundtrack, a complete ranked model lineup, a quiz, and a shareable 1080x1920 card. Nothing is uploaded.
-argument-hint: [--year 2026] [--name Alex]
+argument-hint: "[--year 2026] [--name Jiko]"
 ---
 
 # OpenCode Wrapped
@@ -18,15 +18,15 @@ One command turns local OpenCode history into a story like the ones on Instagram
 
    If Node is missing, tell the user to install Node 22 LTS or newer from nodejs.org and stop.
 
-2. Build the Wrapped. Forward any arguments the user gave (`--year`, `--name`).
+2. Build the Wrapped. Forward any arguments the user gave (`--year`, `--name`). The name shown on the cover, in the copy and on the share card comes from `--name`. If the user did not give one, the script falls back to the first word of the OS account name, capitalized (for example `Isaiah Diga` becomes `Isaiah`); if they want a specific name, pass `--name <name>` (for example `--name Jiko`).
 
    ```bash
-   node "<this skill folder>/scripts/wrapped.mjs" [--year 2026] [--name Alex]
+   node "<this skill folder>/scripts/wrapped.mjs" [--year 2026] [--name Jiko]
    ```
 
    - The script reads the local OpenCode database (read-only). If the `tokscale` CLI is installed, it also asks TokScale for token totals, list-price estimates and the daily contribution graph.
    - It prints progress to stderr, writes the page path to stdout (default `~/opencode-wrapped/opencode-wrapped-<year>.html`), and opens the page in the browser unless `--no-open` is passed.
-   - `--no-open` skips the browser. `--out <dir>` changes where files go. `--no-tokscale` skips TokScale. `--db <path>` points at a specific `opencode.db`.
+   - `--name <name>` sets the display name (defaults to the OS username's first word). `--no-open` skips the browser. `--out <dir>` changes where files go. `--no-tokscale` skips TokScale. `--db <path>` points at a specific `opencode.db`.
 
 3. Use the summary the script prints (top model, its share, token count, API value) for a short teaser without spoiling the rest. The page carries its data inside. Then give the page path and tell them to turn the sound on and tap through.
 
@@ -36,7 +36,7 @@ One command turns local OpenCode history into a story like the ones on Instagram
 
 Cover (the year and a welcome), Day One (the date the user started, its weekday and time of day, and a seven-column calendar of that month with active days lit and day one ringed), time well spent (active hours, messages, active days, streak, sessions), the top model (share, messages, tokens, API value), the lineup (top five with share bars, the rest listed below), where the tokens went (cache reads vs new input vs output), the sticker price (list-price total, tokens total, tokens and list price per active day, the biggest model's share), a peak-hour quiz, when you code (time-of-day and day-of-week charts; longest streak only), the crew (one vertical stacked bar with each agent's share and role listed beside it), skills (the top five skills loaded this year, shown as slash names, when the database has them), the toolbox (tool mosaic), the receipts (colored tiles with facts that do not appear earlier: model switches, helper agents, longest run, biggest day tokens, free-token share, messages per session), and the share card (canvas, 1080x1920, four themes: Orng, Ink, Tokyo, Paper).
 
-Slides use palettes taken from OpenCode's own shipped themes: default dark and light, Catppuccin, orng, Tokyo Night, Everforest, and Rosé Pine.
+Story palettes are inspired by OpenCode's palette. The share card offers four palettes to choose how to share the wrapped: Orng, Ink, Tokyo and Paper.
 
 Slides without data are skipped automatically. Slides advance on their own, each with a progress bar. The quiz waits for an answer. The share card stops the timer. Controls: tap the right side to go forward and the left side to go back. Press and hold to pause. Keys: arrows to move, `p` or space to pause, `m` to mute. `?mute=1` starts muted.
 

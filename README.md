@@ -6,7 +6,7 @@
 
 OpenCode stores your sessions in `opencode.db` alongside the models you ran and the tools you reached for. OpenCode Wrapped reads that database and builds one HTML page that replays your year: your top model, the ranked lineup, where the tokens went, a peak-hour quiz, and a share card. Run it, then share it.
 
-[What you get](#what-you-get) · [Share it with a theme](#share-it-with-a-theme) · [Run it](#run-it) · [Requirements](#requirements) · [Privacy](#privacy) · [Credits](#credits) · [Disclaimer](#disclaimer)
+[What you get](#what-you-get) · [Share it with a theme](#share-it-with-a-theme) · [Run it](#run-it) · [Customize it](#customize-it) · [Requirements](#requirements) · [Privacy](#privacy) · [Credits](#credits) · [Disclaimer](#disclaimer)
 
 </div>
 
@@ -32,10 +32,10 @@ One command produces one self-contained HTML file. Open it and the story plays:
 - **Quiz.** Guess your peak hour. The slide waits for your answer.
 - **When you code.** Share of messages by time of day and by day of the week, with labeled axes.
 - **Your crew.** One vertical stacked bar split by agent, with each agent's share and role listed beside it.
-- **Skills.** The top five skills you loaded this year, ranked by load count and shown by their slash name (like `/agent-reach`). Skipped if there are none.
+- **Skills.** The top five skills you loaded this year, ranked by load count and shown by their slash name (like `/agent-reach`). Counts `skill` tool calls (including older history stored inline on assistant messages) and `@skill` mentions attached to your messages. Skipped if there are none.
 - **The toolbox.** Your most-used tools, sized by how often you called them.
 - **The receipts.** Six numbers that do not appear earlier in the story: model switches, helper agents, longest run, biggest day tokens, the share of tokens that ran free, and messages per session.
-- **Share card.** A PNG in four themes, with a Save PNG button.
+- **Share card.** A PNG in four themes (Orng, Ink, Tokyo and Paper), with a Save PNG button.
 
 ### Controls
 
@@ -57,25 +57,39 @@ The browser synthesizes the soundtrack with WebAudio, so the page ships without 
 |:---:|:---:|:---:|:---:|
 | **Orng** | **Ink** | **Tokyo** | **Paper** |
 
-Pick a theme on the last slide and save the PNG. The four share card themes are Orng, Ink, Tokyo and Paper. The story slides draw their palettes from OpenCode's shipped themes: default dark and light, Catppuccin, orng, Tokyo Night, Everforest and Rosé Pine.
+Pick a theme on the last slide and save the PNG. The four palettes are **Orng**, **Ink**, **Tokyo** and **Paper**, inspired by OpenCode's palette — choose the one that matches how you want to share your wrapped.
 
 ## Run it
 
-### From OpenCode
+Three ways to run OpenCode Wrapped. Pick whichever fits.
 
-Clone the repo into your OpenCode skills folder:
+### 1. Ask OpenCode
+
+Open OpenCode with the model you want to use, paste the repo link, and ask it to run the wrapped:
+
+> Run OpenCode Wrapped from https://github.com/jiko17/opencode-wrapped
+
+OpenCode clones the repo, runs the script, and opens your page.
+
+### 2. Install it yourself
+
+Clone the repo into your OpenCode skills folder.
+
+**macOS / Linux**
 
 ```bash
 git clone https://github.com/jiko17/opencode-wrapped.git ~/.config/opencode/skills/opencode-wrapped
 ```
 
+**Windows (PowerShell)**
+
 ```powershell
 git clone https://github.com/jiko17/opencode-wrapped.git "$env:USERPROFILE\.config\opencode\skills\opencode-wrapped"
 ```
 
-Ask OpenCode for `/opencode-wrapped`, or type "make my OpenCode wrapped". The skill runs the script and opens the page.
+Restart OpenCode if it is already running, then call the skill with `@opencode-wrapped` in your message. You can also type `/opencode-wrapped` or say "make my OpenCode wrapped".
 
-### From the terminal
+### 3. Run it from the terminal
 
 ```bash
 git clone https://github.com/jiko17/opencode-wrapped.git
@@ -83,7 +97,22 @@ cd opencode-wrapped
 node scripts/wrapped.mjs
 ```
 
-Pick another year or name with `--year 2026` and `--name Alex`. The script saves the page to `~/opencode-wrapped/opencode-wrapped-<year>.html` and opens it. The HTML carries its data, so you can reopen it or send the file to someone.
+The script saves the page to `~/opencode-wrapped/opencode-wrapped-<year>.html` and opens it in your browser. The HTML carries its data, so you can reopen it or send the file to someone.
+
+## Customize it
+
+| What you want | How |
+|---|---|
+| A different display name | `--name Jiko`, or ask OpenCode for "make my OpenCode wrapped as Jiko" |
+| Another year | `--year 2025` |
+| Save the page elsewhere | `--out <dir>` |
+| Skip opening the browser | `--no-open` |
+| Skip TokScale | `--no-tokscale` |
+| Point at a specific database | `--db <path>` or `OPENCODE_DATA_DIR` |
+| Start the page muted | Add `?mute=1` to the page URL |
+| Pick how you share it | Choose Orng, Ink, Tokyo or Paper on the share card and save the PNG |
+
+Without `--name`, the page uses the first word of your computer account's name, capitalized: `Isaiah Diga` becomes `Isaiah`. Pass `--name Jiko` to put that name on the cover, in the copy and on the share card.
 
 ## Requirements
 
