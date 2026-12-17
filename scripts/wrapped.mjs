@@ -158,9 +158,7 @@ async function main() {
   fs.mkdirSync(opts.out, { recursive: true });
   const base = `opencode-wrapped-${opts.year}`;
   const htmlPath = path.join(opts.out, `${base}.html`);
-  const jsonPath = path.join(opts.out, `${base}.json`);
   fs.writeFileSync(htmlPath, html, 'utf8');
-  fs.writeFileSync(jsonPath, JSON.stringify(wrapped, null, 2), 'utf8');
 
   const s = wrapped.summary;
   const top = wrapped.models[0];
@@ -172,7 +170,6 @@ async function main() {
       (s.totalCost > 0 ? ` · ${usd(s.totalCost)} API value` : ''),
   );
   log(`  Page: ${htmlPath}`);
-  log(`  Data: ${jsonPath}`);
 
   process.stdout.write(htmlPath + '\n');
   if (opts.open) openFile(htmlPath);

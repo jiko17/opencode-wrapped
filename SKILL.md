@@ -25,10 +25,10 @@ One command turns local OpenCode history into a story like the ones on Instagram
    ```
 
    - The script reads the local OpenCode database (read-only). If the `tokscale` CLI is installed, it also asks TokScale for token totals, list-price estimates and the daily contribution graph.
-   - It prints progress to stderr, writes the page to stdout (default `~/opencode-wrapped/opencode-wrapped-<year>.html` plus a `.json` companion), and opens the page in the browser unless `--no-open` is passed.
+   - It prints progress to stderr, writes the page path to stdout (default `~/opencode-wrapped/opencode-wrapped-<year>.html`), and opens the page in the browser unless `--no-open` is passed.
    - `--no-open` skips the browser. `--out <dir>` changes where files go. `--no-tokscale` skips TokScale. `--db <path>` points at a specific `opencode.db`.
 
-3. Read the JSON written next to the page (`opencode-wrapped-<year>.json`) and give the user a short teaser without spoiling every reveal: their top model and share, tokens, and maybe the Day One date. Then give the page path and tell them to turn the sound on and tap through.
+3. Use the summary the script prints (top model, its share, token count, API value) for a short teaser without spoiling the rest. The page carries its data inside. Then give the page path and tell them to turn the sound on and tap through.
 
 4. If `meta.sources.database` is false because no OpenCode database was found, say so in one line and mention `--db <path>` or `OPENCODE_DATA_DIR`. If `meta.sources.tokscale` is false, the page still works. The sticker price slide then reads "Logged spend" instead of an API list-price estimate.
 
@@ -49,7 +49,7 @@ Slides without data are skipped automatically. Slides advance on their own, each
 
 ## Files
 
-- `scripts/wrapped.mjs`: CLI entry point. Resolves args, reads the database and TokScale, builds the wrapped JSON, injects it into the template, writes HTML + JSON, opens the browser.
+- `scripts/wrapped.mjs`: CLI entry point. Resolves args, reads the database and TokScale, builds the wrapped data, injects it into the template, writes the HTML, opens the browser.
 - `scripts/db.mjs`: read-only SQLite adapter (Node 22.5+ `node:sqlite`, falls back to a legacy v1 layout best-effort). Finds `opencode.db` on Windows, macOS and Linux, or via `OPENCODE_DATA_DIR`.
 - `scripts/tokscale.mjs`: optional TokScale CLI bridge. Parses JSON from stdout and ignores warning lines on stderr.
 - `scripts/lib/derive.mjs`: pure stats layer. Ranking, shares, streaks, months, weekday and time-of-day buckets, token mix, sticker-price stats, quiz options, receipts, day-one math.
